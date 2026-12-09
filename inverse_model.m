@@ -53,13 +53,14 @@ overlap_partition_samples = 16384;
 
 % "cartesian" treats Z as the build direction.
 % "cylindrical" unwraps the part and treats radius as the build direction.
-coordinate_mode = "cartesian";
+coordinate_mode = "cylindrical";
 cylinder_axis = 'Y';        % shaft axis used only in cylindrical mode
 shaft_center = [0, 0];      % shaft centre in the plane normal to the axis [mm]
 theta_zero = 0;             % angular location of the unwrapped seam [rad]
 reference_radius_mode = "inner"; % "inner" radius or mean toolpath radius
 full_circumference = true;  % make angular neighbour searches periodic
-track_break_distance = 2*w; % consecutive-point jump that starts a new track
+S = 1.18; % hatch spacing [mm]
+track_break_distance = S; % consecutive-point jump that starts a new track
 
 % fmincon settings governing console output, convergence, and work limit.
 solver_display = 'iter';        % fmincon display mode
@@ -252,7 +253,7 @@ for k = 1:n_layers_path
             path_points_real(idx_curr,:) - path_points_real(idx_prev,:));
 
         % A sufficiently large travel jump starts a new physical track.
-        if toolpath_jump > track_break_distance
+        if toolpath_jump > track_break_distance + coord_tol
             next_track_id = next_track_id + 1;
         end
 
